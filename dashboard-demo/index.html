@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f8fb">
+<meta name="description" content="Демонстрационный дашборд руководителя предприятия ЮКОН: продажи, конструкторский отдел, снабжение, производство и финансы.">
+<title>Дашборд руководителя · ЮКОН</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f7f8fb;
+  --white: #fff;
+  --ink: #172033;
+  --muted: #778198;
+  --line: #e7eaf1;
+  --forest: #1d273b;
+  --forest-2: #2a3851;
+  --lime: #3568f5;
+  --lime-soft: #eff3ff;
+  --green: #168a64;
+  --amber: #bc7b27;
+  --red: #cc5560;
+  --blue: #3568f5;
+  --mono: "DM Mono", Consolas, monospace;
+  --sans: "Inter", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 var(--sans); }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #8eae36; outline-offset: 3px; }
+.skip { position: absolute; z-index: 20; top: 8px; left: 8px; padding: 8px 12px; transform: translateY(-160%); background: var(--lime); color: var(--ink); }
+.skip:focus { transform: none; }
+.shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+.rail { display: flex; flex-direction: column; min-height: 100vh; padding: 25px 16px 17px; background: var(--forest); color: #f5f7ef; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 9px 31px; }
+.brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--lime); color: var(--forest); font-size: 19px; font-weight: 800; letter-spacing: -.08em; }
+.brand-name { font-size: 16px; font-weight: 800; letter-spacing: .13em; }
+.brand-caption { margin-top: 3px; color: #a4b09f; font: 9px/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
+.rail-caption { padding: 0 11px 9px; color: #91a08e; font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+.nav { display: grid; gap: 4px; }
+.nav button { width: 100%; min-height: 42px; display: flex; align-items: center; gap: 11px; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: #c4cec0; text-align: left; font-size: 11px; font-weight: 600; transition: background .18s, color .18s, transform .18s; }
+.nav button:hover { transform: translateX(2px); background: #ffffff10; color: #fff; }
+.nav button[aria-current="page"] { background: var(--lime); color: var(--forest); }
+.nav-icon { width: 20px; color: #a7b49f; font: 15px var(--mono); text-align: center; }
+.nav button[aria-current="page"] .nav-icon { color: var(--forest); }
+.nav-count { min-width: 19px; margin-left: auto; padding: 2px 5px; border-radius: 20px; background: #ffffff16; color: #dce5d8; font: 9px var(--mono); text-align: center; }
+.nav button[aria-current="page"] .nav-count { background: #17201917; color: #263322; }
+.rail-bottom { margin-top: auto; }
+.health-mini { padding: 14px 13px; border: 1px solid #435143; border-radius: 12px; background: #29372a; }
+.health-label { display: flex; align-items: center; justify-content: space-between; color: #c3cdc0; font-size: 10px; }
+.live { width: 7px; height: 7px; display: inline-block; margin-right: 6px; border-radius: 50%; background: #68d29b; box-shadow: 0 0 0 3px #68d29b22; }
+.health-mini strong { display: block; margin-top: 7px; color: #fff; font-size: 21px; letter-spacing: -.06em; }
+.health-mini small { color: #a8b5a4; font-size: 9px; font-weight: 400; letter-spacing: 0; }
+.mini-track { height: 4px; margin-top: 8px; overflow: hidden; border-radius: 8px; background: #ffffff21; }
+.mini-track span { display: block; width: 82%; height: 100%; border-radius: inherit; background: var(--lime); }
+.user { display: flex; align-items: center; gap: 9px; padding: 17px 7px 0; }
+.avatar { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 50%; background: #50604e; color: #eff7eb; font-size: 9px; font-weight: 800; }
+.user-name { font-size: 10px; font-weight: 700; }
+.user-role { margin-top: 2px; color: #9eac9a; font-size: 9px; }
+.main { min-width: 0; padding: 23px clamp(19px, 3.3vw, 48px) 65px; }
+.topline { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 27px; }
+.crumb { color: #818a7e; font: 10px var(--mono); }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.action-button { min-height: 35px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: #586257; font-size: 10px; }
+.action-button { padding: 0 11px; transition: border-color .17s, background .17s; }
+.action-button:hover { border-color: #9dae87; background: #fbfff3; }
+.bell { position: relative; width: 35px; padding: 0; font-size: 15px; }
+.bell-dot { position: absolute; top: 6px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.title-line { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+.eyebrow { color: #727d70; font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 6px 0 0; font-size: clamp(24px, 3vw, 35px); line-height: 1.12; letter-spacing: -.065em; }
+.subtitle { margin-top: 6px; color: #7e877e; font-size: 11px; }
+.demo-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid #dfe6d2; border-radius: 20px; background: #f7faef; color: #6b7953; font: 9px var(--mono); white-space: nowrap; }
+.demo-tag::before { width: 6px; height: 6px; border-radius: 50%; background: #9bbf3e; content: ""; }
+.focus { display: flex; align-items: center; gap: 12px; padding: 12px 15px; margin-bottom: 13px; border: 1px solid #3a4936; border-radius: 11px; background: var(--forest); color: #f0f4e9; }
+.focus-icon { width: 28px; height: 28px; display: grid; place-items: center; flex: 0 0 28px; border-radius: 8px; background: #354633; color: var(--lime); font-size: 14px; }
+.focus-copy { min-width: 0; color: #d1dbcc; font-size: 10px; }
+.focus-copy strong { color: #fff; }
+.focus button { flex: 0 0 auto; margin-left: auto; padding: 7px 9px; border: 1px solid #63724f; border-radius: 7px; background: transparent; color: var(--lime); font-size: 9px; font-weight: 700; }
+.focus button:hover { background: #ffffff10; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.metric { min-width: 0; padding: 14px 15px 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--white); cursor: pointer; transition: transform .18s, box-shadow .18s; }
+.metric:hover { transform: translateY(-2px); box-shadow: 0 10px 24px #1720190d; }
+.metric-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: #788176; font-size: 9px; }
+.metric-label i { color: #a5ada2; font-style: normal; font-size: 15px; }
+.metric-value { margin-top: 12px; font-size: clamp(20px, 2.2vw, 27px); font-weight: 800; line-height: 1; letter-spacing: -.07em; white-space: nowrap; }
+.metric-foot { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-top: 10px; color: #8d968b; font-size: 9px; }
+.trend { color: var(--green); font-weight: 800; white-space: nowrap; }
+.trend.warn { color: var(--amber); }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .85fr); gap: 12px; margin-bottom: 12px; }
+.panel { min-width: 0; padding: 16px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.panel-heading { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.panel-title { font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+.panel-sub { margin-top: 4px; color: #929a90; font-size: 9px; }
+.panel-action { padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: #687365; font-size: 9px; }
+.panel-action:hover { border-color: #9fb285; color: #34442e; }
+.chart-legend { display: flex; gap: 11px; color: #859084; font-size: 8px; }
+.legend { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; background: #4a744d; }
+.legend-dot.plan { background: #d2dacb; }
+.chart-area { position: relative; height: 180px; margin-top: 12px; }
+.chart-area svg { width: 100%; height: 100%; overflow: visible; }
+.grid-line { stroke: #edf0e9; stroke-width: 1; }
+.axis-label { fill: #a0a89e; font: 9px var(--mono); }
+.data-line { fill: none; stroke: #547b50; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1200; stroke-dashoffset: 1200; animation: draw-line 1.2s .15s ease forwards; }
+.plan-line { fill: none; stroke: #d0d8c8; stroke-width: 2; stroke-dasharray: 5 5; }
+.fill-area { fill: url(#area-gradient); }
+.point { cursor: pointer; transition: r .15s; }
+.point:hover { r: 6; }
+.chart-tip { position: absolute; z-index: 2; display: none; top: 3px; left: 47%; padding: 6px 8px; border-radius: 6px; background: #202b21; color: #fff; font: 9px var(--mono); pointer-events: none; }
+.chart-foot { display: flex; justify-content: space-between; gap: 8px; padding-top: 4px; color: #889186; font-size: 9px; }
+.chart-foot strong { color: #303e30; }
+.signal-score { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 0 10px; }
+.score-number { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -.08em; }
+.score-number small { color: #8b9488; font-size: 13px; letter-spacing: -.03em; }
+.score-caption { margin-top: 5px; color: #90998e; font-size: 9px; }
+.score-ring { width: 63px; height: 63px; transform: rotate(-90deg); }
+.score-ring circle { fill: none; stroke-width: 6; }
+.score-ring .track { stroke: #edf0e9; }
+.score-ring .value { stroke: #6aa478; stroke-linecap: round; stroke-dasharray: 157; stroke-dashoffset: 28; }
+.signal-list { display: grid; }
+.signal-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-top: 1px solid #f0f2ed; font-size: 9px; }
+.signal-row span { color: #758072; }
+.signal-row strong { text-align: right; font-size: 9px; }
+.good { color: var(--green); }
+.warn { color: var(--amber); }
+.bad { color: var(--red); }
+.bottom-grid { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 12px; }
+.bar-list { display: grid; gap: 12px; margin-top: 15px; }
+.bar-head { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 5px; font-size: 9px; }
+.bar-head span { color: #778173; }
+.bar-head strong { font-size: 9px; white-space: nowrap; }
+.bar-track { height: 5px; overflow: hidden; border-radius: 9px; background: #edf0e9; }
+.bar-track span { display: block; width: var(--width); height: 100%; border-radius: inherit; background: #83a85e; transform-origin: left; animation: grow-bar .8s .2s ease both; }
+.bar-track span.amber { background: #dfa653; }
+.bar-track span.blue { background: #7189d1; }
+.queue { display: grid; margin-top: 9px; }
+.queue-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 9px 0; border-top: 1px solid #eff1ec; cursor: pointer; }
+.queue-row:hover .queue-title { color: #42633d; }
+.queue-title { font-size: 9px; font-weight: 800; }
+.queue-meta { margin-top: 3px; color: #90998f; font-size: 8px; }
+.status { align-self: center; padding: 4px 6px; border-radius: 5px; background: #fbf3e6; color: #a9712d; font-size: 8px; white-space: nowrap; }
+.status.green { background: #edf6ec; color: #397c55; }
+.status.blue { background: #edf0fa; color: #526ab3; }
+.status.resolved { background: #eaf5ee; color: #4b7f5a; }
+.decision { display: flex; flex-direction: column; }
+.decision-box { margin-top: 13px; padding: 11px; border: 1px solid #e8eddd; border-radius: 9px; background: #f5f8ee; }
+.decision-kicker { color: #74844f; font: 8px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.decision-text { margin-top: 7px; color: #53604e; font-size: 9px; line-height: 1.6; }
+.decision-actions { display: flex; gap: 7px; margin-top: auto; padding-top: 12px; }
+.primary { flex: 1; min-height: 33px; border: 0; border-radius: 7px; background: var(--forest); color: #f5f8ee; font-size: 9px; font-weight: 800; transition: transform .15s, background .15s; }
+.primary:hover { transform: translateY(-1px); background: #354a32; }
+.secondary { min-height: 33px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: #657160; font-size: 9px; }
+.footnote { margin-top: 13px; color: #929a91; font: 8px var(--mono); text-align: right; }
+.department-canvas { display: none; }
+.shell[data-department-view="true"] .dashboard-grid, .shell[data-department-view="true"] .bottom-grid { display: none; }
+.shell[data-department-view="true"] .department-canvas { display: grid; gap: 12px; }
+.dept-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(250px, .85fr); gap: 12px; }
+.dept-layout.equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dept-layout.wide { grid-template-columns: minmax(0, 1.8fr) minmax(230px, .7fr); }
+.dept-card { min-width: 0; padding: 16px 17px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.dept-card.span-all { grid-column: 1 / -1; }
+.dept-heading { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+.dept-heading h2 { margin: 0; font-size: 11px; letter-spacing: -.02em; }
+.dept-heading p { margin: 4px 0 0; color: #929a90; font-size: 9px; }
+.dept-heading .status { flex: 0 0 auto; }
+.workflow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 19px; }
+.workflow-step { position: relative; min-height: 73px; padding: 10px 9px; border: 1px solid #e8ece3; border-radius: 8px; background: #fafbf8; }
+.workflow-step:not(:last-child)::after { position: absolute; z-index: 1; top: 20px; right: -9px; width: 10px; border-top: 1px solid #bdc9b5; content: ""; }
+.workflow-step small { display: block; color: #929a90; font: 8px var(--mono); }
+.workflow-step strong { display: block; margin-top: 9px; font-size: 9px; }
+.workflow-step.done { border-color: #dcebdc; background: #f3f8f1; }
+.workflow-step.active { border-color: #d7e89d; background: #f7fae9; }
+.workflow-step.blocked { border-color: #f0dfc7; background: #fcf7ef; }
+.dept-list { display: grid; margin-top: 12px; }
+.dept-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid #eff1ec; }
+.dept-row strong { display: block; font-size: 9px; }
+.dept-row small { display: block; margin-top: 4px; color: #90998f; font-size: 8px; }
+.dept-row button { min-height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: #586656; font-size: 8px; }
+.dept-row button:hover { border-color: #9fb285; color: #34442e; }
+.dept-card button:disabled { opacity: .7; cursor: default; }
+.dept-callout { padding: 12px; border: 1px solid #f0dfc7; border-radius: 9px; background: #fcf7ef; }
+.dept-callout strong { display: block; font-size: 10px; }
+.dept-callout p { margin: 6px 0 10px; color: #7d7568; font-size: 9px; line-height: 1.6; }
+.dept-callout button { min-height: 31px; padding: 0 10px; border: 0; border-radius: 7px; background: var(--forest); color: #f5f8ee; font-size: 9px; font-weight: 800; }
+.stock-table { display: grid; margin-top: 13px; }
+.stock-head, .stock-line { display: grid; grid-template-columns: minmax(140px, 1.5fr) repeat(3, minmax(65px, .65fr)) minmax(100px, 1fr); align-items: center; gap: 8px; }
+.stock-head { padding: 0 0 8px; color: #8c958a; font: 8px var(--mono); }
+.stock-line { min-height: 53px; border-top: 1px solid #eff1ec; font-size: 9px; }
+.stock-material { font-weight: 800; }
+.stock-material small { display: block; margin-top: 3px; color: #919a90; font-size: 8px; font-weight: 500; }
+.stock-line .low { color: var(--red); font-weight: 800; }
+.cover-meter { height: 5px; overflow: hidden; border-radius: 8px; background: #edf0e9; }
+.cover-meter span { display: block; height: 100%; border-radius: inherit; background: #83a85e; }
+.cover-meter span.low { background: #d99a52; }
+.supplier-card { padding: 11px 0; border-top: 1px solid #eff1ec; }
+.supplier-card:first-of-type { margin-top: 9px; }
+.supplier-top { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; font-weight: 800; }
+.supplier-card p { margin: 5px 0 0; color: #879084; font-size: 8px; }
+.shift-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; margin-top: 12px; border-radius: 9px; background: #f3f7ee; }
+.shift-banner strong { font-size: 10px; }
+.shift-banner span { color: #74816d; font-size: 8px; }
+.line-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 12px; }
+.line-card { padding: 12px; border: 1px solid #e8ece3; border-radius: 9px; background: #fbfcf9; }
+.line-card header { display: flex; justify-content: space-between; gap: 6px; font-size: 9px; font-weight: 800; }
+.line-card header span { color: #74816d; font: 9px var(--mono); }
+.line-card strong { display: block; margin-top: 14px; font-size: 19px; letter-spacing: -.06em; }
+.line-card small { color: #8e978b; font-size: 8px; }
+.line-card .cover-meter { margin-top: 10px; }
+.timeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 14px; }
+.timeline-item { position: relative; padding: 0 10px 0 0; }
+.timeline-item::before { display: block; width: 8px; height: 8px; margin-bottom: 8px; border: 2px solid #fff; border-radius: 50%; background: #7fa665; box-shadow: 0 0 0 1px #7fa665; content: ""; }
+.timeline-item:not(:last-child)::after { position: absolute; top: 3px; left: 10px; width: calc(100% - 13px); border-top: 1px solid #dfe7d9; content: ""; }
+.timeline-item time { color: #899286; font: 8px var(--mono); }
+.timeline-item strong { display: block; margin-top: 5px; font-size: 8px; }
+.cashflow-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 8px; min-height: 137px; margin-top: 14px; }
+.cash-day { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.cash-bar { width: min(100%, 42px); min-height: 9px; border-radius: 5px 5px 2px 2px; background: #78a76e; }
+.cash-bar.negative { background: #d49b56; }
+.cash-day strong { font-size: 8px; }
+.cash-day small { color: #929a90; font: 8px var(--mono); }
+.aging-list { display: grid; gap: 11px; margin-top: 16px; }
+.aging-line { display: grid; grid-template-columns: 67px minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: 8px; }
+.aging-line span:first-child { color: #7f897d; }
+.aging-line strong { font-size: 8px; }
+.funnel { display: grid; gap: 8px; margin-top: 15px; }
+.funnel-row { display: grid; grid-template-columns: minmax(105px, 1fr) minmax(90px, 1.6fr) auto; align-items: center; gap: 9px; font-size: 8px; }
+.funnel-row > span:first-child { color: #748072; }
+.funnel-bar { height: 9px; overflow: hidden; border-radius: 10px; background: #edf0e9; }
+.funnel-bar span { display: block; height: 100%; border-radius: inherit; background: #78a76e; }
+.funnel-row strong { font: 9px var(--mono); }
+.deal-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 11px 0; border-top: 1px solid #eff1ec; }
+.deal-card:first-of-type { margin-top: 8px; }
+.deal-card strong { display: block; font-size: 9px; }
+.deal-card small { display: block; margin-top: 4px; color: #8b9589; font-size: 8px; }
+.deal-value { text-align: right; font: 9px var(--mono); white-space: nowrap; }
+.modal-layer { position: fixed; z-index: 30; inset: 0; display: none; align-items: center; justify-content: center; padding: 18px; background: #121b14a6; backdrop-filter: blur(4px); }
+.modal-layer.open { display: flex; animation: fade-in .16s ease both; }
+.modal { width: min(460px, 100%); padding: 21px; border: 1px solid #e8ebe4; border-radius: 15px; background: #fff; color: var(--ink); box-shadow: 0 24px 70px #10181055; }
+.modal-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.modal h2 { margin: 0; font-size: 19px; line-height: 1.25; letter-spacing: -.05em; }
+.modal-copy { margin-top: 9px; color: #737e72; font-size: 11px; line-height: 1.65; }
+.modal-close { width: 29px; height: 29px; flex: 0 0 29px; border: 0; border-radius: 7px; background: #f0f2ed; color: #536050; font-size: 17px; }
+.modal-rows { display: grid; gap: 7px; padding: 12px 0; }
+.modal-rows div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 10px; border-radius: 7px; background: #f5f6f2; color: #748072; font-size: 9px; }
+.modal-rows strong { color: #344131; text-align: right; }
+.modal-footer { display: flex; gap: 8px; }
+.modal-footer .primary { min-height: 37px; }
+.modal-footer .secondary { min-height: 37px; }
+.toast { position: fixed; z-index: 40; right: 16px; bottom: 17px; max-width: min(380px, calc(100vw - 32px)); padding: 11px 14px; transform: translateY(10px); border: 1px solid #465843; border-radius: 8px; background: var(--forest); color: #f4f7ed; font-size: 10px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.toast.visible { transform: none; opacity: 1; }
+.rail { position: sticky; top: 0; align-self: start; height: 100vh; min-height: 0; overflow-y: auto; padding: 18px 14px 16px; border-right: 1px solid #e8ebf1; background: #fff; color: var(--ink); }
+.brand { padding: 0 7px 17px; border-bottom: 1px solid #edf0f5; }
+.brand-mark { border-radius: 11px; background: #20293b; color: #fff; }
+.brand-name { color: #1c2638; letter-spacing: -.02em; }
+.brand-caption, .rail-caption { color: #929bad; }
+.brand-tools { display: flex; gap: 5px; margin-left: auto; }
+.brand-tools button { width: 30px; height: 30px; position: relative; border: 1px solid #e7eaf0; border-radius: 8px; background: #fff; color: #657187; font-size: 13px; }
+.brand-tools button:hover { border-color: #c9d5fa; color: var(--blue); background: #f6f8ff; }
+.brand-tools .bell-dot { top: 5px; right: 5px; width: 6px; height: 6px; }
+.rail-caption { padding-top: 20px; font-family: var(--sans); font-weight: 700; letter-spacing: .08em; }
+.nav { gap: 3px; }
+.nav button { min-height: 41px; border-radius: 9px; color: #5e687b; font-size: 11px; }
+.nav button:hover { transform: none; background: #f3f5f9; color: #28354c; }
+.nav button[aria-current="page"] { background: #3568f5; color: #fff; }
+.nav-icon, .nav button[aria-current="page"] .nav-icon { color: inherit; }
+.nav-count, .nav button[aria-current="page"] .nav-count { background: #edf0f5; color: #738096; }
+.nav button[aria-current="page"] .nav-count { background: #ffffff2e; color: #fff; }
+.rail-bottom { display: grid; gap: 10px; }
+.health-mini { padding: 13px; border: 1px solid #e2e9ff; background: #f1f5ff; }
+.health-label { color: #65728b; }
+.health-mini strong { color: #202d49; font-size: 14px; letter-spacing: -.03em; }
+.health-mini small { color: #7d89a0; }
+.mini-track { background: #dce5fc; }
+.mini-track span { background: var(--blue); }
+.user { padding: 12px 5px 0; border-top: 1px solid #edf0f5; }
+.avatar { background: #edf1fa; color: #3e5b9c; }
+.user-name { color: #273248; }
+.user-role { color: #858fa2; }
+.main { padding: 20px clamp(19px, 3vw, 42px) 58px; background: var(--paper); }
+.topline { align-items: flex-start; gap: 12px; margin-bottom: 23px; }
+.top-context { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.workspace-pill, .search-button { min-height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #48566e; font-size: 10px; white-space: nowrap; }
+.workspace-pill { text-align: left; }
+.workspace-icon { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 6px; background: #edf2ff; color: var(--blue); font-weight: 800; }
+.workspace-pill small { display: block; color: #8d97aa; font-size: 8px; }
+.workspace-pill i { color: #8792a6; font-style: normal; }
+.search-button { min-width: 185px; justify-content: space-between; color: #8a94a7; }
+.search-button kbd { padding: 2px 4px; border: 1px solid #edf0f5; border-radius: 4px; color: #8c96a7; font: 8px var(--mono); }
+.top-actions { flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.period-tabs, .mode-switch, .chart-tabs { min-height: 36px; display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+.period-tabs button, .mode-switch button, .chart-tabs button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 6px; background: transparent; color: #748097; font-size: 9px; white-space: nowrap; }
+.period-tabs button[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.mode-switch button[aria-pressed="true"] { background: #edf2ff; color: #315fd5; font-weight: 700; }
+.chart-tabs button[aria-pressed="true"] { background: #edf2ff; color: #315fd5; font-weight: 700; }
+.action-button { border-color: var(--line); color: #68758c; }
+.action-button:hover { border-color: #c6d3fa; background: #f6f8ff; }
+.bell { display: none; }
+.title-line { align-items: center; margin-bottom: 15px; }
+.eyebrow { color: #8792a6; letter-spacing: .08em; }
+h1 { color: #172033; font-size: clamp(24px, 2.8vw, 34px); letter-spacing: -.055em; }
+.subtitle { color: #7c879b; font-size: 11px; }
+.demo-tag { border-color: #e4e9f4; background: #fff; color: #7b879e; }
+.demo-tag::before { background: #7b9af7; }
+.focus { align-items: center; margin-bottom: 13px; border-color: #f3e5cc; background: #fff9ef; color: #4a5364; }
+.focus-actions { display: flex; flex: 0 0 auto; gap: 7px; margin-left: auto; }
+.focus-icon { background: #fff0d6; color: #c1842d; }
+.focus-copy { color: #687286; }
+.focus-copy strong { color: #243049; }
+.focus button { padding: 7px 10px; border-color: #d6e0fc; background: #fff; color: #3561dc; }
+.focus button:hover { background: #f3f6ff; }
+.focus .secondary { border-color: #e9dcc7; color: #7e7567; }
+.metric { border-radius: 13px; box-shadow: 0 1px 2px #17203305; }
+.metric:hover { box-shadow: 0 8px 22px #1720330b; }
+.metric-label { color: #77839a; }
+.metric-value { color: #182238; }
+.trend { color: #168a64; }
+.trend.warn { color: #ba7a27; }
+.panel, .dept-card { border-color: #e7eaf1; border-radius: 13px; box-shadow: 0 1px 2px #17203305; }
+.panel-title, .dept-heading h2 { color: #1d2940; font-size: 11px; }
+.panel-sub, .dept-heading p { color: #8a95a8; }
+.panel-action, .dept-row button { border-color: #e5e9f0; color: #66748c; }
+.panel-action:hover, .dept-row button:hover { border-color: #c8d5fa; color: #3561dc; }
+.legend-dot, .data-line { stroke: var(--blue); }
+.legend-dot { background: var(--blue); }
+.grid-line { stroke: #edf0f5; }
+.axis-label { fill: #9aa4b6; }
+.data-line { stroke-width: 2.5; }
+.plan-line { stroke: #d8deea; }
+.fill-area { fill: url(#area-gradient); }
+.chart-foot strong { color: #26344d; }
+.signal-row { border-color: #edf0f5; }
+.signal-row span { color: #6f7b91; }
+.score-ring .track { stroke: #edf0f6; }
+.score-ring .value { stroke: var(--blue); }
+.bar-track { background: #edf0f5; }
+.bar-track span { background: #5c82f4; }
+.bar-track span.amber { background: #e5ad5e; }
+.bar-track span.blue { background: #88a6fa; }
+.status { background: #fff4e3; color: #ae762c; }
+.status.green { background: #eaf7f1; color: #26835f; }
+.status.blue { background: #edf2ff; color: #5474c8; }
+.decision-box, .dept-callout { border-color: #e2e9ff; background: #f4f7ff; }
+.decision-kicker { color: #6277a7; }
+.decision-text, .dept-callout p { color: #65728a; }
+.primary, .dept-callout button { background: var(--blue); color: #fff; }
+.primary:hover, .dept-callout button:hover { background: #2857df; }
+.focus .primary { border: 0; background: var(--blue); color: #fff; }
+.focus .primary:hover { background: #2857df; }
+.secondary { border-color: #e4e8f0; background: #fff; color: #66738a; }
+.toast { border-color: #d8deea; background: #202a3c; color: #f7f8fb; }
+.department-canvas .dept-card button:disabled { background: #edf6f1; color: #24835e; }
+.signal-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.signal-row > span { display: block; }
+.signal-meter { height: 4px; display: block; margin-top: 6px; overflow: hidden; border-radius: 6px; background: #edf1f8; }
+.signal-meter b { width: var(--width); height: 100%; display: block; border-radius: inherit; background: #7090f1; }
+.signal-row strong { align-self: start; padding-top: 1px; }
+.chart-legend { margin-top: 10px; }
+#chart[data-series="fact"] .plan-line { opacity: .14; }
+#chart[data-series="plan"] .data-line, #chart[data-series="plan"] .fill-area, #chart[data-series="plan"] .point { opacity: .12; }
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+@keyframes grow-bar { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 1120px) {
+  .shell { grid-template-columns: 215px minmax(0, 1fr); }
+  .main { padding-inline: 21px; }
+  .topline { flex-wrap: wrap; }
+  .top-context, .top-actions { width: 100%; }
+  .top-actions { justify-content: space-between; }
+  .bottom-grid { grid-template-columns: 1fr 1fr; }
+  .bottom-grid .decision { grid-column: 1 / -1; min-height: 170px; }
+  .dept-layout, .dept-layout.wide { grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr); }
+  .stock-head, .stock-line { grid-template-columns: minmax(125px, 1.3fr) repeat(3, minmax(55px, .6fr)) minmax(80px, .9fr); gap: 6px; }
+}
+@media (max-width: 790px) {
+  .shell { grid-template-columns: 62px minmax(0, 1fr); }
+  .rail { align-items: center; padding: 17px 7px; }
+  .brand { justify-content: center; padding: 0 0 24px; border-bottom: 0; }
+  .brand-mark { width: 38px; height: 38px; }
+  .brand-copy, .brand-tools, .rail-caption, .nav-label, .nav-count, .health-mini, .user-copy { display: none; }
+  .nav { width: 100%; }
+  .nav button { justify-content: center; padding: 9px 0; }
+  .nav button .nav-text { display: none; }
+  .nav-icon { width: auto; }
+  .user { padding: 15px 0 0; }
+  .main { padding: 16px 13px 72px; }
+  .topline { margin-bottom: 19px; }
+  .top-context { width: 100%; }
+  .search-button { flex: 1; min-width: 0; }
+  .top-actions { gap: 5px; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .dept-layout, .dept-layout.equal, .dept-layout.wide { grid-template-columns: minmax(0, 1fr); }
+  .dept-card.span-all { grid-column: auto; }
+  .stock-head, .stock-line { grid-template-columns: minmax(112px, 1.3fr) repeat(3, minmax(48px, .6fr)); }
+  .stock-head span:last-child, .stock-line .cover-meter { display: none; }
+  .title-line { align-items: start; }
+  .demo-tag { font-size: 8px; }
+}
+@media (max-width: 540px) {
+  .topline { align-items: stretch; justify-content: stretch; }
+  .top-context { flex-wrap: wrap; }
+  .workspace-pill { flex: 0 0 auto; }
+  .search-button { min-width: 0; }
+  .search-button span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
+  .period-tabs, .mode-switch { width: 100%; justify-content: center; }
+  .period-tabs button, .mode-switch button { flex: 1; padding-inline: 4px; }
+  .period-tabs, .mode-switch { grid-column: 1 / -1; }
+  .top-actions .action-button { grid-column: auto; width: 100%; }
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .metric { padding: 11px; }
+  .metric-value { font-size: clamp(17px, 5.4vw, 22px); }
+  .metric-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .metric-foot > span:last-child { overflow-wrap: anywhere; }
+  .bottom-grid { grid-template-columns: 1fr; }
+  .bottom-grid .decision { grid-column: auto; display: flex; min-height: 0; }
+  .line-grid { grid-template-columns: 1fr; }
+  .line-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 9px; }
+  .line-card strong { margin-top: 0; }
+  .line-card .cover-meter { grid-column: 1 / -1; }
+  .workflow { gap: 4px; }
+  .workflow-step { padding: 8px 5px; }
+  .workflow-step strong { font-size: 8px; }
+  .workflow-step:not(:last-child)::after { right: -5px; width: 6px; }
+  .stock-head, .stock-line { grid-template-columns: minmax(72px, 1.2fr) repeat(3, minmax(32px, .65fr)); gap: 4px; }
+  .stock-head { font-size: 7px; }
+  .cashflow-strip { gap: 4px; }
+  .funnel-row { grid-template-columns: minmax(95px, 1fr) minmax(60px, 1fr) auto; gap: 6px; }
+  .title-line { flex-direction: column; }
+  .demo-tag { align-self: start; }
+  .focus { align-items: start; flex-wrap: wrap; padding: 10px; }
+  .focus-copy { font-size: 9px; }
+  .focus-actions { width: 100%; justify-content: flex-end; margin-left: 0; }
+  .focus-actions .secondary, .focus-actions .primary { flex: 1; max-width: none; min-height: 31px; padding-inline: 5px; font-size: 8px; }
+  .panel { padding: 13px; }
+  .dept-card { padding: 13px; }
+  .chart-area { height: 156px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Перейти к дашборду</a>
+<div class="shell" id="app" data-department-view="false">
+  <aside class="rail" aria-label="Навигация по отделам">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">Ю</div><div class="brand-copy"><div class="brand-name">ЮКОН</div><div class="brand-caption">Панель управления</div></div><div class="brand-tools"><button type="button" id="help" aria-label="Помощь">?</button><button type="button" id="notify" aria-label="Открыть центр событий">♧<span class="bell-dot"></span></button></div></div>
+    <div class="rail-caption">Предприятие</div>
+    <nav class="nav" id="departmentNav"></nav>
+    <div class="rail-bottom">
+      <div class="health-mini"><div class="health-label"><span><i class="live"></i>Сегодня под контролем</span><span>3</span></div><strong>сигнала требуют решения</strong><small>Один влияет на срок отгрузки</small><div class="mini-track"><span></span></div><button class="panel-action" id="railAction" type="button" style="margin-top:10px">Посмотреть риски&nbsp; ↗</button></div>
+      <div class="user"><div class="avatar">Р</div><div class="user-copy"><div class="user-name">Руководитель</div><div class="user-role">Генеральный директор</div></div></div>
+    </div>
+  </aside>
+  <main class="main" id="content">
+    <div class="topline">
+      <div class="top-context">
+        <button class="workspace-pill" id="plantSelect" type="button"><span class="workspace-icon">Ю</span><span><strong>ЮКОН</strong><small>Головной завод</small></span><i aria-hidden="true">⌄</i></button>
+        <button class="search-button" id="search" type="button"><span>⌕</span><span>Найти заказ или клиента</span><kbd>Ctrl K</kbd></button>
+      </div>
+      <div class="top-actions">
+        <div class="period-tabs" role="group" aria-label="Период"><button type="button" data-range="7" aria-pressed="false">7 дней</button><button type="button" data-range="30" aria-pressed="true">30 дней</button><button type="button" data-range="all" aria-pressed="false">Всё время</button></div>
+        <div class="mode-switch" role="group" aria-label="Режим обработки сигналов"><button type="button" data-mode="auto" aria-pressed="true">Авто</button><button type="button" data-mode="review" aria-pressed="false">Полуавто</button></div>
+        <button class="action-button" id="settings" type="button">Настроить</button>
+        <button class="action-button" id="export" type="button">↓&nbsp; Экспорт</button>
+      </div>
+    </div>
+    <header class="title-line">
+      <div><div class="eyebrow" id="eyebrow">Среда · управленческая сводка</div><h1 id="pageTitle">Пульс предприятия</h1><p class="subtitle" id="pageSubtitle">Вся картина предприятия — от нового заказа до отгрузки и денег.</p></div>
+      <span class="demo-tag" id="demoTag">Демо · условные данные</span>
+    </header>
+    <section class="focus" aria-live="polite">
+      <span class="focus-icon" id="focusIcon">!</span><div class="focus-copy" id="focusCopy"></div><div class="focus-actions"><button class="secondary" id="focusSnooze" type="button">Оставить под контролем</button><button class="primary" id="focusAction" type="button">Разобрать&nbsp; ↗</button></div>
+    </section>
+    <section class="metrics" id="metrics" aria-label="Ключевые показатели"></section>
+    <section class="department-canvas" id="departmentCanvas" aria-label="Рабочее пространство отдела"></section>
+    <section class="dashboard-grid">
+      <article class="panel chart-panel">
+        <div class="panel-heading"><div><div class="panel-title" id="chartTitle">Динамика выручки</div><div class="panel-sub" id="chartSubtitle">Факт и план · млн ₽</div></div><div class="chart-tabs" role="group" aria-label="Серия графика"><button type="button" data-series="fact" aria-pressed="true">Факт</button><button type="button" data-series="plan" aria-pressed="false">План</button></div></div>
+        <div class="chart-legend"><span class="legend"><i class="legend-dot"></i><span id="legendFact">Факт</span></span><span class="legend"><i class="legend-dot plan"></i><span id="legendPlan">План</span></span></div>
+        <div class="chart-area"><div class="chart-tip" id="chartTip"></div><svg id="chart" viewBox="0 0 600 190" role="img" aria-label="График показателей за выбранный период"></svg></div>
+        <div class="chart-foot"><span id="chartFootLeft">План месяца: ₽ 52 млн</span><span id="chartFootRight">Выполнение <strong>93,5%</strong></span></div>
+      </article>
+      <article class="panel signal-panel">
+        <div class="panel-heading"><div><div class="panel-title" id="signalTitle">Где застревают заказы</div><div class="panel-sub" id="signalSub">Этапы, влияющие на срок и деньги</div></div><button class="panel-action" data-detail="health">Критерии ↗</button></div>
+        <div class="signal-score"><div><div class="score-number" id="score">82<small> / 100</small></div><div class="score-caption" id="scoreCaption">устойчивое состояние</div></div><svg class="score-ring" viewBox="0 0 64 64" aria-label="Индекс 82 из 100"><circle class="track" cx="32" cy="32" r="25"/><circle class="value" cx="32" cy="32" r="25"/></svg></div>
+        <div class="signal-list" id="signals"></div>
+      </article>
+    </section>
+    <section class="bottom-grid">
+      <article class="panel"><div class="panel-heading"><div><div class="panel-title" id="barsTitle">Загрузка производства</div><div class="panel-sub" id="barsSub">Основные продуктовые линейки</div></div><button class="panel-action" data-detail="capacity">Разрезы ↗</button></div><div class="bar-list" id="bars"></div></article>
+      <article class="panel"><div class="panel-heading"><div><div class="panel-title" id="queueTitle">Заказы под контролем</div><div class="panel-sub" id="queueSub">Требуют внимания сегодня</div></div><span class="status" id="queueBadge">3 риска</span></div><div class="queue" id="queue"></div></article>
+      <article class="panel decision"><div class="panel-heading"><div><div class="panel-title" id="decisionTitle">Решение дня</div><div class="panel-sub">Подсказка на основе показателей</div></div><span style="color:#91ae56">✳</span></div><div class="decision-box"><div class="decision-kicker" id="decisionKicker">Приоритет · снабжение</div><div class="decision-text" id="decisionText"></div></div><div class="decision-actions"><button class="primary" id="decisionAction">Открыть детали&nbsp; ↗</button><button class="secondary" id="snooze">Позже</button></div></article>
+    </section>
+    <p class="footnote">Демонстрационный сценарий · цифры, контрагенты и заказы вымышлены</p>
+  </main>
+</div>
+<div class="modal-layer" id="modalLayer" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <section class="modal"><div class="modal-head"><h2 id="modalTitle">Детали показателя</h2><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button></div><p class="modal-copy" id="modalCopy"></p><div class="modal-rows" id="modalRows"></div><div class="modal-footer"><button class="primary" id="modalConfirm">Отметить как проверенное</button><button class="secondary" id="modalCancel">Закрыть</button></div></section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const departments = [
+  {
+    id: "overview", label: "Обзор руководителя", short: "Обзор", icon: "◫", count: "3",
+    eyebrow: "Управленческая сводка", title: "Пульс предприятия",
+    subtitle: "Вся картина предприятия — от нового заказа до отгрузки и денег.",
+    focus: ["Сигнал дня", "Заказ ТР-2841 может задержаться на 4 дня: не пришла электротехническая сталь. Риск для отгрузки и выручки — ₽ 1,8 млн.", "Разобрать риск"],
+    metrics: [
+      ["Выручка за месяц", "₽ 48,6 млн", "↗ 12,8%", "к прошлому месяцу", "good"],
+      ["Валовая прибыль", "₽ 14,2 млн", "29,2%", "маржинальность", "good"],
+      ["Заказы в работе", "126", "94,2%", "в срок по плану", "good"],
+      ["Денег на счетах", "₽ 8,35 млн", "↓ 6,1%", "прогноз: 14 дней", "warn"]
+    ],
+    chart: ["Динамика выручки", "Факт и план · млн ₽", "Факт", "План", "План месяца: ₽ 52 млн", "93,5%", [31, 34, 33, 39, 38, 45, 43, 48, 47, 53, 50, 56]],
+    score: ["82", "устойчивое состояние", [["Ждут материал", "7 заказов", "warn"], ["Согласование КД", "3 заказа", "warn"], ["В срок по плану", "94,2%", "good"], ["Выручка под риском", "₽ 1,8 млн", "bad"]]],
+    bars: ["Загрузка производства", "Основные продуктовые линейки", [["Измерительные ТТ", "82%", 82, ""], ["Тороидальные", "67%", 67, ""], ["Катушки и дроссели", "54%", 54, "amber"], ["Производство за месяц", "38 420 / 50 000 шт.", 77, "blue"]]],
+    queueTitle: "Заказы под контролем", queueSub: "Требуют внимания сегодня", badge: "3 сигнала",
+    queue: [["ТР-2841 · Измерительные ТТ", "ЭнергоПром · срок 8 дек", "Риск · сталь", "warn"], ["ТР-2798 · Тороидальный", "СеверЭнерго · срок 6 дек", "На сборке", "green"], ["ТР-2910 · Шинный 6000 А", "ЭлектроСеть · срок 12 дек", "По плану", "blue"]],
+    decision: ["Решение дня", "Приоритет · снабжение", "Подтвердите ускоренную поставку стали. Это сохранит ₽ 1,8 млн выручки и дату отгрузки 12 декабря.", "supply"]
+  },
+  {
+    id: "design", label: "Конструкторский", short: "Конструкторский", icon: "⌘", count: "4",
+    eyebrow: "Проектирование · КБ", title: "Конструкторский отдел",
+    subtitle: "Путь изделия от технического задания до комплекта документации и запуска в производство.",
+    focus: ["Связь с производством", "Заказ ТР-2910 ждёт согласования магнитопровода. Без решения конструкторского бюро производство потеряет 2 смены.", "Открыть задачу КБ"],
+    metrics: [
+      ["Разработки в работе", "42", "+6", "за текущий месяц", "good"],
+      ["Спецификации готовы", "96%", "↑ 4 п.п.", "к предыдущему периоду", "good"],
+      ["На согласовании", "8", "3 срочных", "ждут решения", "warn"],
+      ["Средний цикл проекта", "3,8 дн.", "−0,6 дн.", "к прошлому месяцу", "good"]
+    ],
+    chart: ["Проекты и выпуски документации", "По рабочим дням · единиц", "Выпущено", "План", "План месяца: 46 комплектов", "91%", [22, 27, 24, 35, 29, 43, 37, 49, 42, 56, 49, 62]],
+    score: ["88", "проекты идут по плану", [["ТЗ принято в работу", "14", "good"], ["Комплектность BOM", "96%", "good"], ["Ожидают согласования", "8", "warn"], ["Изменения после запуска", "2", ""]]],
+    bars: ["Портфель конструкторского бюро", "Текущий статус по продуктам", [["Измерительные ТТ", "12 задач", 78, ""], ["Тороидальные", "9 задач", 59, "blue"], ["Силовые / трёхфазные", "7 задач", 46, ""], ["Высокочастотные", "5 задач", 33, "amber"]]],
+    queueTitle: "Задачи конструкторского бюро", queueSub: "Решения, от которых зависит запуск", badge: "4 задачи",
+    queue: [["КД-148 · Магнитопровод ТР-2910", "Согласование с производством · 2 дня", "Нужен ответ", "warn"], ["КД-152 · Корпус ТТ-6000", "Проверка чертежа · сегодня", "На проверке", "blue"], ["КД-139 · Катушка И-24", "Обновление спецификации · 5 дек", "В срок", "green"]],
+    decision: ["Следующий шаг", "Приоритет · согласование", "Подтвердите пакет чертежей по ТР-2910. Производство сможет освободить очередь и не переносить отгрузку.", "design"]
+  },
+  {
+    id: "supply", label: "Снабжение", short: "Снабжение", icon: "⌁", count: "7",
+    eyebrow: "Материалы · поставщики", title: "Снабжение без сюрпризов",
+    subtitle: "Поставки, запасы и цены сырья — с ранними сигналами о риске остановки.",
+    focus: ["Критичный запас", "Электротехническая сталь ниже точки заказа. Под риском 7 производственных заказов и ₽ 2,4 млн материалов.", "Открыть закупку"],
+    metrics: [
+      ["Поставки вовремя", "93%", "↗ 5 п.п.", "к прошлому кварталу", "good"],
+      ["Запас материалов", "18 дней", "−3 дня", "покрытие потребности", "warn"],
+      ["Отклонение закупок", "+2,8%", "₽ 420 тыс.", "выше плана месяца", "warn"],
+      ["Заказы с риском", "7", "3 критичных", "дефицит / задержка", "warn"]
+    ],
+    chart: ["Поступление ключевых материалов", "План и факт · млн ₽", "Факт", "План", "Ожидаемые поставки: ₽ 4,6 млн", "89%", [24, 31, 29, 38, 35, 44, 39, 51, 47, 58, 53, 62]],
+    score: ["74", "нужно закрыть дефицит", [["Надёжность поставщиков", "93%", "good"], ["Сталь 0,35 мм", "4 дня", "bad"], ["Медь М1", "12 дней", "warn"], ["Поставки с опозданием", "3 заказа", "warn"]]],
+    bars: ["Покрытие склада", "Запас в днях относительно нормы", [["Электротехническая сталь", "4 / 20 дн.", 20, "amber"], ["Медь М1", "12 / 20 дн.", 60, "blue"], ["Лак и изоляция", "26 / 20 дн.", 100, ""], ["Сердечники", "19 / 20 дн.", 95, ""]]],
+    queueTitle: "Поставки под контролем", queueSub: "Сроки и суммы, требующие внимания", badge: "3 риска",
+    queue: [["П-441 · Электротехническая сталь", "МеталлТрейд · ожидание 7 дек", "Задержка", "warn"], ["П-438 · Медь М1", "ЭнергоСплав · склад СПб", "В пути", "blue"], ["П-452 · Изоляция", "ЭлектроМат · Псков", "По графику", "green"]],
+    decision: ["Решение по закупке", "Приоритет · ускорить поставку", "Подтвердите резерв 2,4 т стали у второго поставщика. Срочная доставка стоит ₽ 86 тыс., но сохраняет выпуск семи заказов.", "supply"]
+  },
+  {
+    id: "production", label: "Производство", short: "Производство", icon: "▦", count: "3",
+    eyebrow: "Цех · выпуск и качество", title: "Ритм производства",
+    subtitle: "Загрузка линий, выпуск и качество — в сравнении с планом на одной панели.",
+    focus: ["Узкое место смены", "Линия намотки загружена на 92%. Перенос двух заказов на свободную линию вернёт график в план.", "Посмотреть смену"],
+    metrics: [
+      ["Выпуск за месяц", "38 420 шт.", "↗ 8,3%", "к прошлому месяцу", "good"],
+      ["Загрузка мощностей", "78%", "50 000", "изделий / месяц", "good"],
+      ["Эффективность OEE", "81,4%", "↑ 2,1 п.п.", "к плану", "good"],
+      ["Уровень брака", "0,8%", "−0,3 п.п.", "в пределах нормы", "good"]
+    ],
+    chart: ["Выпуск продукции", "Факт и план · изделий / день", "Факт", "План", "План месяца: 39 900 изделий", "96,4%", [23, 30, 28, 37, 35, 44, 41, 52, 48, 59, 54, 65]],
+    score: ["86", "производство в ритме", [["План отгрузок", "94,2%", "good"], ["Качество с первого раза", "99,2%", "good"], ["Линия намотки", "92%", "warn"], ["Заказы ждут материал", "7", "bad"]]],
+    bars: ["Загрузка производственных линий", "Относительно мощности участка", [["Измерительные ТТ", "82% · 18 400 шт.", 82, ""], ["Тороидальные", "67% · 9 200 шт.", 67, "blue"], ["Трёхфазные", "54% · 6 100 шт.", 54, ""], ["Катушки / дроссели", "49% · 4 720 шт.", 49, "amber"]]],
+    queueTitle: "Заказы в производственном плане", queueSub: "Даты завершения и текущие этапы", badge: "3 внимания",
+    queue: [["ТР-2841 · Измерительные ТТ", "ЭнергоПром · нужен материал", "Риск · сталь", "warn"], ["ТР-2798 · Тороидальный", "СеверЭнерго · финальная сборка", "На линии", "blue"], ["ТР-2910 · Шинный 6000 А", "ЭлектроСеть · запуск 5 дек", "По графику", "green"]],
+    decision: ["План на смену", "Приоритет · балансировка линий", "Перенесите два заказа на линию №3 и согласуйте чертёж ТР-2910. Плановый выпуск восстановится без сверхурочной смены.", "production"]
+  },
+  {
+    id: "accounting", label: "Бухгалтерия", short: "Бухгалтерия", icon: "₽", count: "5",
+    eyebrow: "Деньги · обязательства · учёт", title: "Финансовая картина",
+    subtitle: "Что компания заработала, куда уходят деньги и где могут возникнуть кассовые разрывы.",
+    focus: ["Прогноз ликвидности", "Через 12 дней остаток может снизиться до ₽ 3,2 млн. Оплата от клиента «ЭнергоПром» закроет часть обязательств.", "Открыть cash-flow"],
+    metrics: [
+      ["Выручка · декабрь", "₽ 48,6 млн", "93,5%", "к плану месяца", "good"],
+      ["Валовая прибыль", "₽ 14,2 млн", "29,2%", "маржинальность", "good"],
+      ["Деньги на счетах", "₽ 8,35 млн", "12 дней", "до прогнозного минимума", "warn"],
+      ["Просроченная дебиторка", "₽ 2,1 млн", "5 счетов", "старше 14 дней", "warn"]
+    ],
+    chart: ["Денежный поток: факт и прогноз", "Остаток на счетах · млн ₽", "Факт", "Прогноз", "Прогнозный минимум через 12 дней: ₽ 3,2 млн", "Порог ₽ 3 млн", [63, 59, 62, 54, 57, 48, 50, 43, 46, 37, 40, 33]],
+    score: ["76", "ликвидность под контролем", [["Маржинальность", "29,2%", "good"], ["Денежный горизонт", "12 дней", "warn"], ["Дебиторка > 14 дней", "₽ 2,1 млн", "bad"], ["Доля экспорта", "~90%", ""]]],
+    bars: ["Структура выручки", "Декабрь · доля направлений", [["Измерительные ТТ", "46% · ₽ 22,4 млн", 82, ""], ["Тороидальные", "24% · ₽ 11,7 млн", 58, "blue"], ["Трёхфазные / ВЧ", "18% · ₽ 8,7 млн", 44, ""], ["Прочее", "12% · ₽ 5,8 млн", 30, "amber"]]],
+    queueTitle: "Ближайшие платежи", queueSub: "Входящий и исходящий денежный поток", badge: "2 риска",
+    queue: [["ЭнергоПром · оплата заказа", "Ожидаем 8 декабря", "+ ₽ 4,2 млн", "green"], ["Поставщик · электротехсталь", "Платёж 10 декабря", "− ₽ 2,4 млн", "warn"], ["Фонд оплаты труда", "Платёж 15 декабря", "− ₽ 3,1 млн", "blue"]],
+    decision: ["Решение по финансам", "Приоритет · дебиторка", "Попросите двух клиентов подтвердить дату оплаты счетов на ₽ 2,1 млн. Денежный горизонт вырастет с 12 до 19 дней.", "receivables"]
+  },
+  {
+    id: "commercial", label: "Коммерческий", short: "Коммерческий", icon: "↗", count: "6",
+    eyebrow: "Клиенты · портфель заказов", title: "Продажи и новые возможности",
+    subtitle: "От первого запроса до контракта и отгрузки: план, воронка и следующий шаг менеджера.",
+    focus: ["Шанс закрыть крупную сделку", "«СеверЭнерго» запросил 340 измерительных трансформаторов. Коммерческое предложение ждёт подтверждения срока.", "Открыть сделку"],
+    metrics: [
+      ["Портфель новых заказов", "₽ 18,4 млн", "24 сделки", "в активной воронке", "good"],
+      ["Выручка по заказам", "₽ 48,6 млн", "93,5%", "выполнение плана", "good"],
+      ["Конверсия предложений", "32%", "↑ 4 п.п.", "к прошлому месяцу", "good"],
+      ["Средний заказ", "₽ 386 тыс.", "↑ 7,2%", "за последние 30 дней", "good"]
+    ],
+    chart: ["Воронка коммерческих предложений", "Новые предложения · по неделям", "Предложения", "План", "Потенциал открытой воронки: ₽ 18,4 млн", "32% конверсия", [19, 25, 28, 32, 38, 42, 46, 51, 54, 58, 63, 68]],
+    score: ["84", "коммерческий план достижим", [["План заказов", "93,5%", "good"], ["Предложения в работе", "24", ""], ["Ждут ответа клиента", "6", "warn"], ["Экспортная доля", "~90%", ""]]],
+    bars: ["Воронка продаж", "Потенциал по этапам · доля суммы", [["Новый запрос", "₽ 4,8 млн", 31, "blue"], ["Подбор спецификации", "₽ 5,4 млн", 48, ""], ["Коммерческое предложение", "₽ 6,1 млн", 68, ""], ["Согласование / договор", "₽ 2,1 млн", 86, "amber"]]],
+    queueTitle: "Сделки и клиенты на сегодня", queueSub: "Следующий шаг, который ждёт менеджера", badge: "6 касаний",
+    queue: [["СеверЭнерго · 340 шт. измерительных ТТ", "Согласовать срок и цену · сегодня", "Ждём ответ", "warn"], ["ЭлектроСеть · шинный 6000 А", "Техническая спецификация · 5 дек", "В работе", "blue"], ["ВекторЭнерго · тороидальные", "Повторный заказ · 8 дек", "Тёплый клиент", "green"]],
+    decision: ["Коммерческий приоритет", "Приоритет · подтвердить срок", "Согласуйте план производства по «СеверЭнерго» до отправки предложения. Это снизит риск продать срок, который цех не сможет выполнить.", "deal"]
+  }
+];
+
+const details = {
+  health: ["Индекс устойчивости предприятия", "Сводный сигнал объединяет финансовые результаты, состояние заказов, загрузку производства и критичные риски поставок.", [["Финансовый план", "93,5%"], ["Заказы в срок", "94,2%"], ["Производственная загрузка", "78%"], ["Риски, требующие внимания", "3"]]],
+  supply: ["Поставка электротехнической стали", "Заказ ТР-2841 рискует задержаться из-за сдвига поставки. Срочный резерв сохраняет производственный слот и клиентскую дату отгрузки.", [["Материал", "Сталь 0,35 мм"], ["Потребность", "2,4 т"], ["Стоимость ускорения", "₽ 86 тыс."], ["Заказы под риском", "7"]]],
+  design: ["Согласование конструкторской документации", "Производству нужен утверждённый пакет чертежей и спецификация до запуска серии. Решение КБ влияет на дату запуска заказа.", [["Заказ", "ТР-2910 · 6000 А"], ["Ответственный", "Конструкторское бюро"], ["Блокирует", "2 производственные смены"], ["Следующий шаг", "Согласовать магнитопровод"]]],
+  production: ["Перераспределение производственной загрузки", "Два заказа можно перенести на свободную линию №3. Перенос согласуется вместе с проверкой сроков и доступности материалов.", [["Загрузка линии намотки", "92%"], ["Свободная мощность линии №3", "14%"], ["Потенциальный эффект", "−2 дня ожидания"], ["Сверхурочная смена", "Не требуется"]]],
+  receivables: ["Просроченная дебиторская задолженность", "В демонстрационном сценарии пять счетов просрочены более чем на 14 дней. Два клиента могут перечислить средства до следующей крупной выплаты.", [["Дебиторская задолженность", "₽ 2,1 млн"], ["Счетов под контролем", "5"], ["Ожидаемое поступление", "₽ 4,2 млн"], ["Рекомендуемый шаг", "Подтвердить дату оплаты"]]],
+  deal: ["Возможность · СеверЭнерго", "Клиент запросил партию измерительных трансформаторов. Срок и доступность производственного слота стоит проверить до отправки коммерческого предложения.", [["Продукт", "Измерительные трансформаторы"], ["Объём", "340 шт."], ["Этап", "Согласование предложения"], ["Следующий шаг", "Подтвердить срок с производством"]]],
+  capacity: ["Мощность и загрузка предприятия", "ЮКОН производит до 50 000 изделий в месяц. Сводка показывает демонстрационную загрузку по основным семействам продукции.", [["Выпуск за месяц", "38 420 изделий"], ["Номинальная мощность", "50 000 изделий / месяц"], ["Текущая загрузка", "78%"], ["Линейка под максимумом", "Измерительные ТТ · 82%"]]]
+};
+
+const app = document.getElementById("app");
+const nav = document.getElementById("departmentNav");
+const modalLayer = document.getElementById("modalLayer");
+let activeDepartment = departments[0];
+let activeDetail = "health";
+let rangeDays = "30";
+let activeChartSeries = "fact";
+let toastTimer;
+const checkedRows = new Set();
+const acknowledgedActions = new Set();
+const monitoredSignals = new Set();
+
+function renderNav() {
+  nav.innerHTML = departments.map((department, index) =>
+    `<button type="button" data-department="${department.id}" aria-label="${department.label}" aria-current="${department.id === activeDepartment.id ? "page" : "false"}"><span class="nav-icon" aria-hidden="true">${department.icon}</span><span class="nav-text">${department.label}</span>${index === 0 || department.count === "0" ? "" : `<span class="nav-count">${department.count}</span>`}</button>`
+  ).join("");
+}
+
+function renderMetrics(metrics) {
+  document.getElementById("metrics").innerHTML = metrics.map((metric, index) =>
+    `<article class="metric" tabindex="0" role="button" data-metric="${index}" aria-label="Подробнее: ${metric[0]}"><div class="metric-label">${metric[0]}<i aria-hidden="true">···</i></div><div class="metric-value">${metric[1]}</div><div class="metric-foot"><span class="trend ${metric[4]}">${metric[2]}</span><span>${metric[3]}</span></div></article>`
+  ).join("");
+}
+
+function renderChart(chart) {
+  const [title, subtitle, fact, plan, foot, right, values] = chart;
+  document.getElementById("chartTitle").textContent = title;
+  document.getElementById("chartSubtitle").textContent = subtitle;
+  document.getElementById("legendFact").textContent = fact;
+  document.getElementById("legendPlan").textContent = plan;
+  document.getElementById("chartFootLeft").textContent = foot;
+  document.getElementById("chartFootRight").innerHTML = `Выполнение <strong>${right}</strong>`;
+  let plottedValues = values;
+  if (rangeDays === "7") plottedValues = values.slice(-7);
+  if (rangeDays === "all") {
+    plottedValues = [0, 1, 2].map(group => {
+      const slice = values.slice(group * 4, group * 4 + 4);
+      return slice.reduce((sum, value) => sum + value, 0) / slice.length;
+    });
+  }
+  const min = 15, max = 75;
+  const points = plottedValues.map((value, index) => {
+    const x = 44 + index * (539 / Math.max(1, plottedValues.length - 1));
+    const y = 164 - ((value - min) / (max - min)) * 129;
+    return [x, Math.max(28, Math.min(163, y))];
+  });
+  const line = points.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ");
+  const area = `${line} L${points[points.length - 1][0]} 165 L${points[0][0]} 165 Z`;
+  const labels = rangeDays === "7" ? ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"] : rangeDays === "all" ? ["Окт", "Ноя", "Дек"] : ["3 ноя", "10 ноя", "17 ноя", "24 ноя", "3 дек"];
+  const labelPositions = labels.length === 7 ? [44, 126, 208, 290, 372, 454, 534] : labels.length === 3 ? [44, 289, 534] : [44, 151, 274, 396, 534];
+  const planPoints = points.map((point, index) => [point[0], Math.max(28, Math.min(163, point[1] - (index % 2 ? 8 : -7)))]);
+  const planned = planPoints.map((point, index) => `${index ? "L" : "M"}${point[0]} ${point[1]}`).join(" ");
+  const chartSvg = document.getElementById("chart");
+  chartSvg.dataset.series = activeChartSeries;
+  chartSvg.innerHTML = `<defs><linearGradient id="area-gradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3568f5" stop-opacity=".18"/><stop offset="1" stop-color="#3568f5" stop-opacity="0"/></linearGradient></defs>
+    <line class="grid-line" x1="42" y1="35" x2="582" y2="35"/><line class="grid-line" x1="42" y1="77" x2="582" y2="77"/><line class="grid-line" x1="42" y1="119" x2="582" y2="119"/><line class="grid-line" x1="42" y1="161" x2="582" y2="161"/>
+    <text class="axis-label" x="3" y="38">75</text><text class="axis-label" x="3" y="80">55</text><text class="axis-label" x="3" y="122">35</text><text class="axis-label" x="3" y="164">15</text>
+    <path class="plan-line" d="${planned}"/>
+    <path class="fill-area" d="${area}"/><path class="data-line" d="${line}"/>
+    ${points.map((point, index) => {
+      if (rangeDays === "30" && index % 2 !== 0 && index !== points.length - 1) return "";
+      const tipLabel = rangeDays === "7" || rangeDays === "all" ? labels[index] : `День ${Math.round(index * 29 / (plottedValues.length - 1)) + 1}`;
+      return `<circle class="point" cx="${point[0]}" cy="${point[1]}" r="3.5" fill="#3568f5" data-tip="${tipLabel} · показатель ${Math.round(plottedValues[index])}"/>`;
+    }).join("")}
+    ${labels.map((label, index) => `<text class="axis-label" x="${labelPositions[index]}" y="184">${label}</text>`).join("")}`;
+  chartSvg.setAttribute("aria-label", `${title}. ${subtitle}. ${rangeDays === "all" ? "Всё время" : `Последние ${rangeDays} дней`}.`);
+}
+
+function renderDepartmentCanvas(item) {
+  const views = {
+    design: `
+      <div class="dept-layout wide">
+        <article class="dept-card">
+          <div class="dept-heading"><div><h2>Маршрут разработки · ТР-2910</h2><p>От технического задания до передачи комплекта в цех</p></div><span class="status">КД на согласовании</span></div>
+          <div class="workflow"><div class="workflow-step done"><small>01 · готово</small><strong>ТЗ принято</strong></div><div class="workflow-step done"><small>02 · готово</small><strong>Расчёт</strong></div><div class="workflow-step active"><small>03 · сейчас</small><strong>Чертёж</strong></div><div class="workflow-step blocked"><small>04 · ожидание</small><strong>Согласование</strong></div><div class="workflow-step"><small>05 · далее</small><strong>Передача в цех</strong></div></div>
+          <div class="timeline"><div class="timeline-item"><time>Сегодня</time><strong>Проверка магнитопровода</strong></div><div class="timeline-item"><time>+1 день</time><strong>Выпуск спецификации</strong></div><div class="timeline-item"><time>+2 дня</time><strong>Комплект в производство</strong></div><div class="timeline-item"><time>План</time><strong>Запуск без сдвига отгрузки</strong></div></div>
+        </article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Блокирует запуск</h2><p>Решение на стыке КБ и производства</p></div><span class="status">2 смены</span></div><div class="dept-callout" style="margin-top:13px"><strong>Магнитопровод · заказ ТР-2910</strong><p>Производству нужен утверждённый чертёж. Сейчас ожидание влияет на очередь линии и дату отгрузки клиенту.</p><button type="button" data-detail="design">Открыть согласование ↗</button></div></article>
+        <article class="dept-card span-all"><div class="dept-heading"><div><h2>Очередь документации</h2><p>Задачи, которые определяют готовность заказа к запуску</p></div><button class="panel-action" type="button" data-detail="design">Все задачи ↗</button></div><div class="dept-list"><div class="dept-row"><div><strong>КД-148 · Магнитопровод ТР-2910</strong><small>Согласовать геометрию с технологом · срок сегодня</small></div><button type="button" data-detail="design">Согласовать</button></div><div class="dept-row"><div><strong>КД-152 · Корпус ТТ-6000</strong><small>Проверить допуск отверстий · срок завтра</small></div><button type="button" data-detail="design">Открыть</button></div><div class="dept-row"><div><strong>КД-139 · Катушка И-24</strong><small>Обновить спецификацию после изменения материала</small></div><button type="button" data-detail="design">Открыть</button></div></div></article>
+      </div>`,
+    supply: `
+      <div class="dept-layout wide">
+        <article class="dept-card"><div class="dept-heading"><div><h2>Покрытие критичных материалов</h2><p>Фактический запас сопоставлен со сроком пополнения</p></div><span class="status">1 дефицит</span></div>
+          <div class="stock-table"><div class="stock-head"><span>Материал</span><span>На складе</span><span>Потребность</span><span>Поставка</span><span>Покрытие</span></div>
+            <div class="stock-line"><div class="stock-material">Сталь 0,35 мм<small>7 заказов зависят от поставки</small></div><strong class="low">4 дня</strong><span>2,4 т</span><span>7 дек</span><div class="cover-meter"><span class="low" style="width:20%"></span></div></div>
+            <div class="stock-line"><div class="stock-material">Медь М1<small>Плановый остаток</small></div><strong>12 дней</strong><span>1,8 т</span><span>9 дек</span><div class="cover-meter"><span style="width:60%"></span></div></div>
+            <div class="stock-line"><div class="stock-material">Лак и изоляция<small>Запас выше нормы</small></div><strong>26 дней</strong><span>640 кг</span><span>—</span><div class="cover-meter"><span style="width:100%"></span></div></div>
+            <div class="stock-line"><div class="stock-material">Сердечники<small>Плановый остаток</small></div><strong>19 дней</strong><span>380 шт.</span><span>11 дек</span><div class="cover-meter"><span style="width:95%"></span></div></div>
+          </div>
+        </article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Сравнение поставщиков</h2><p>Срочный резерв стали 0,35 мм</p></div><span class="status">Решение сегодня</span></div>
+          <div class="supplier-card"><div class="supplier-top"><span>МеталлТрейд · основной</span><span class="bad">+4 дня</span></div><p>Цена базовая · ожидаемая поставка 7 декабря</p></div>
+          <div class="supplier-card"><div class="supplier-top"><span>СтальКомплект · резерв</span><span class="good">24 часа</span></div><p>Срочная доставка + ₽ 86 тыс. · резерв 2,4 т</p></div>
+          <div class="dept-callout" style="margin-top:12px"><strong>Экономика решения</strong><p>Доплата за срочность меньше риска потери производственного слота и переноса семи заказов.</p><button type="button" data-detail="supply">Подтвердить резерв ↗</button></div>
+        </article>
+        <article class="dept-card span-all"><div class="dept-heading"><div><h2>Заказы, зависящие от поставки</h2><p>Материал → производственный слот → обязательство перед клиентом</p></div><span class="status">Риск отгрузки: ₽ 2,4 млн</span></div><div class="dept-list"><div class="dept-row"><div><strong>ТР-2841 · ЭнергоПром</strong><small>Намотка ждёт сталь · отгрузка 8 декабря</small></div><button type="button" data-detail="supply">Разобрать</button></div><div class="dept-row"><div><strong>ТР-2910 · ЭлектроСеть</strong><small>Резерв материала нужен до запуска серии</small></div><button type="button" data-detail="supply">Проверить</button></div></div></article>
+      </div>`,
+    production: `
+      <div class="dept-layout">
+        <article class="dept-card span-all"><div class="dept-heading"><div><h2>Смена · состояние производственных линий</h2><p>Выпуск, загрузка и узкие места в одном взгляде</p></div><span class="status green">План смены · 94%</span></div>
+          <div class="shift-banner"><strong>Дневная смена · 08:00–16:00</strong><span>План 1 240 шт. &nbsp;·&nbsp; Выпущено 1 168 шт.</span></div>
+          <div class="line-grid"><div class="line-card"><header>Намотка <span>92%</span></header><strong>428 <small>/ 465 шт.</small></strong><div class="cover-meter"><span class="low" style="width:92%"></span></div><small>Узкое место · 2 заказа ожидают</small></div><div class="line-card"><header>Сборка <span>76%</span></header><strong>512 <small>/ 670 шт.</small></strong><div class="cover-meter"><span style="width:76%"></span></div><small>В ритме плана</small></div><div class="line-card"><header>Испытания <span>61%</span></header><strong>228 <small>/ 370 шт.</small></strong><div class="cover-meter"><span style="width:61%"></span></div><small>Есть резерв мощности</small></div></div>
+        </article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Отклонение смены</h2><p>Что удерживает план от 100%</p></div><span class="status">−72 шт.</span></div><div class="dept-list"><div class="dept-row"><div><strong>Ожидание электротехнической стали</strong><small>ТР-2841 · материал на 2 заказа</small></div><span class="status">−38 шт.</span></div><div class="dept-row"><div><strong>Переналадка намоточного станка</strong><small>Дополнительное время · 34 минуты</small></div><span class="status blue">−21 шт.</span></div><div class="dept-row"><div><strong>Контроль качества</strong><small>Повторные испытания · 2 изделия</small></div><span class="status green">−13 шт.</span></div></div></article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Следующие заказы в очереди</h2><p>Передача между участками</p></div><button class="panel-action" type="button" data-detail="production">Баланс линий ↗</button></div><div class="timeline"><div class="timeline-item"><time>Сейчас</time><strong>ТР-2798 · намотка</strong></div><div class="timeline-item"><time>+1 ч</time><strong>ТР-2910 · запуск</strong></div><div class="timeline-item"><time>+2 ч</time><strong>ТТ-6000 · сборка</strong></div><div class="timeline-item"><time>Смена</time><strong>Приёмка ОТК</strong></div></div><div class="dept-callout" style="margin-top:16px"><strong>Возможность вернуть график</strong><p>Перенос двух заказов на свободную линию №3 убирает ожидание без сверхурочной смены.</p><button type="button" data-detail="production">Рассчитать перенос ↗</button></div></article>
+      </div>`,
+    accounting: `
+      <div class="dept-layout">
+        <article class="dept-card"><div class="dept-heading"><div><h2>Денежный календарь</h2><p>Прогноз остатка после ближайших обязательств · млн ₽</p></div><span class="status">Минимум через 12 дней</span></div>
+          <div class="cashflow-strip"><div class="cash-day"><strong>₽ 8,35</strong><div class="cash-bar" style="height:75px"></div><small>СЕГОДНЯ</small></div><div class="cash-day"><strong>₽ 12,55</strong><div class="cash-bar" style="height:112px"></div><small>+4,2 · клиент</small></div><div class="cash-day"><strong>₽ 10,15</strong><div class="cash-bar negative" style="height:91px"></div><small>−2,4 · сталь</small></div><div class="cash-day"><strong>₽ 7,05</strong><div class="cash-bar negative" style="height:63px"></div><small>−3,1 · ФОТ</small></div><div class="cash-day"><strong>₽ 3,2</strong><div class="cash-bar negative" style="height:29px"></div><small>ДЕНЬ 12</small></div></div>
+          <div class="dept-callout" style="margin-top:11px"><strong>Риск ликвидности: запас над порогом всего ₽ 0,2 млн</strong><p>Если оплата от «ЭнергоПрома» сдвинется, остаток приблизится к минимальному резерву до выплаты поставщику.</p><button type="button" data-detail="receivables">Проверить сценарий оплаты ↗</button></div>
+        </article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Старение дебиторки</h2><p>Счета, которые влияют на денежный горизонт</p></div><span class="status">₽ 2,1 млн</span></div>
+          <div class="aging-list"><div class="aging-line"><span>Не просрочена</span><div class="cover-meter"><span style="width:100%"></span></div><strong>₽ 6,4 млн</strong></div><div class="aging-line"><span>1–14 дней</span><div class="cover-meter"><span style="width:56%"></span></div><strong>₽ 1,3 млн</strong></div><div class="aging-line"><span>15–30 дней</span><div class="cover-meter"><span class="low" style="width:38%"></span></div><strong>₽ 1,1 млн</strong></div><div class="aging-line"><span>Более 30</span><div class="cover-meter"><span class="low" style="width:18%"></span></div><strong>₽ 1,0 млн</strong></div></div>
+          <div class="dept-list"><div class="dept-row"><div><strong>ЭнергоПром · ₽ 4,2 млн</strong><small>Подтвердить дату оплаты до 8 декабря</small></div><button type="button" data-detail="receivables">Проверить</button></div><div class="dept-row"><div><strong>ВекторЭнерго · ₽ 0,6 млн</strong><small>Просрочка 19 дней</small></div><button type="button" data-detail="receivables">Связаться</button></div></div>
+        </article>
+        <article class="dept-card span-all"><div class="dept-heading"><div><h2>Обязательства ближайших 14 дней</h2><p>Платежи, которые формируют прогноз кассового остатка</p></div><span class="status blue">3 платежа</span></div><div class="dept-list"><div class="dept-row"><div><strong>8 декабря · поступление от клиента</strong><small>ЭнергоПром · подтверждение ожидается</small></div><span class="status green">+ ₽ 4,2 млн</span></div><div class="dept-row"><div><strong>10 декабря · электротехническая сталь</strong><small>Платёж поставщику по заказу П-441</small></div><span class="status">− ₽ 2,4 млн</span></div><div class="dept-row"><div><strong>15 декабря · фонд оплаты труда</strong><small>Плановое обязательство</small></div><span class="status blue">− ₽ 3,1 млн</span></div></div></article>
+      </div>`,
+    commercial: `
+      <div class="dept-layout wide">
+        <article class="dept-card"><div class="dept-heading"><div><h2>Воронка продаж · 24 активные сделки</h2><p>Потенциал по этапам и вероятность следующего шага</p></div><span class="status green">₽ 18,4 млн</span></div>
+          <div class="funnel"><div class="funnel-row"><span>Новый запрос · 9</span><div class="funnel-bar"><span style="width:100%"></span></div><strong>₽ 4,8 млн</strong></div><div class="funnel-row"><span>Подбор спецификации · 7</span><div class="funnel-bar"><span style="width:76%"></span></div><strong>₽ 5,4 млн</strong></div><div class="funnel-row"><span>Предложение · 5</span><div class="funnel-bar"><span style="width:54%"></span></div><strong>₽ 6,1 млн</strong></div><div class="funnel-row"><span>Договор · 3</span><div class="funnel-bar"><span style="width:33%"></span></div><strong>₽ 2,1 млн</strong></div></div>
+          <div class="dept-callout" style="margin-top:16px"><strong>Самый вероятный прирост портфеля</strong><p>Шесть предложений ждут ответа клиента. Следующий контакт по горячим сделкам может ускорить решение и уточнить дату заказа.</p><button type="button" data-detail="deal">Открыть план касаний ↗</button></div>
+        </article>
+        <article class="dept-card"><div class="dept-heading"><div><h2>Требуют следующего шага</h2><p>Сделки, где действие менеджера влияет на конверсию</p></div><span class="status">6 касаний</span></div>
+          <div class="deal-card"><div><strong>СеверЭнерго · 340 измерительных ТТ</strong><small>Подтвердить срок с производством · сегодня</small></div><div class="deal-value">₽ 3,8 млн<br><span class="status">Горячая</span></div></div>
+          <div class="deal-card"><div><strong>ЭлектроСеть · шинный 6000 А</strong><small>Согласовать техническую спецификацию</small></div><div class="deal-value">₽ 2,4 млн<br><span class="status blue">В работе</span></div></div>
+          <div class="deal-card"><div><strong>ВекторЭнерго · повторный заказ</strong><small>Отправить расчёт коммерческого предложения</small></div><div class="deal-value">₽ 1,2 млн<br><span class="status green">Тёплая</span></div></div>
+          <button type="button" class="panel-action" style="margin-top:10px" data-detail="deal">Все сделки ↗</button>
+        </article>
+        <article class="dept-card span-all"><div class="dept-heading"><div><h2>Сделка связана с производственным обещанием</h2><p>До отправки КП важно подтвердить реальную доступность слота и срок комплектующих</p></div><span class="status">Коммерция ↔ цех</span></div><div class="dept-row"><div><strong>СеверЭнерго · запрос на 340 изделий</strong><small>Дата в КП зависит от загрузки намотки и поставки стали 0,35 мм</small></div><button type="button" data-detail="deal">Сверить срок</button></div></article>
+      </div>`
+  };
+  return views[item.id] || "";
+}
+
+function renderDepartment() {
+  const item = activeDepartment;
+  app.dataset.departmentView = String(item.id !== "overview");
+  const today = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  document.getElementById("eyebrow").textContent = item.id === "overview" ? `${today} · ${item.eyebrow}` : item.eyebrow;
+  document.getElementById("pageTitle").textContent = item.title;
+  document.getElementById("pageSubtitle").textContent = item.subtitle;
+  document.getElementById("signalTitle").textContent = item.id === "overview" ? "Где застревают заказы" : `Сигналы · ${item.short}`;
+  document.getElementById("signalSub").textContent = item.id === "overview" ? "Этапы, влияющие на срок и деньги" : "Причины и ключевые индикаторы";
+  document.getElementById("focusIcon").textContent = item.id === "accounting" ? "₽" : item.id === "production" ? "▦" : item.id === "design" ? "⌘" : "✳";
+  document.getElementById("focusCopy").innerHTML = `<strong>${item.focus[0]}:</strong> ${item.focus[1]}`;
+  document.getElementById("focusAction").textContent = `${item.focus[2]} ↗`;
+  const focusSnooze = document.getElementById("focusSnooze");
+  const isMonitored = monitoredSignals.has(item.id);
+  focusSnooze.textContent = isMonitored ? "Под контролем ✓" : "Оставить под контролем";
+  focusSnooze.disabled = isMonitored;
+  renderMetrics(item.metrics);
+  renderChart(item.chart);
+  document.getElementById("score").innerHTML = `${item.score[0]}<small> / 100</small>`;
+  document.getElementById("scoreCaption").textContent = item.score[1];
+  document.querySelector(".score-ring .value").style.strokeDashoffset = String(157 - Number(item.score[0]) * 1.57);
+  document.querySelector(".score-ring").setAttribute("aria-label", `Индекс ${item.score[0]} из 100`);
+  document.getElementById("signals").innerHTML = item.score[2].map((row, index) =>
+    `<div class="signal-row"><span>${row[0]}<i class="signal-meter"><b style="--width:${[94, 88, 78, 42][index]}%"></b></i></span><strong class="${row[2]}">${row[1]}</strong></div>`
+  ).join("");
+  document.getElementById("barsTitle").textContent = item.bars[0];
+  document.getElementById("barsSub").textContent = item.bars[1];
+  document.getElementById("bars").innerHTML = item.bars[2].map(bar => `<div><div class="bar-head"><span>${bar[0]}</span><strong>${bar[1]}</strong></div><div class="bar-track"><span class="${bar[3]}" style="--width:${bar[2]}%"></span></div></div>`).join("");
+  document.getElementById("queueTitle").textContent = item.queueTitle;
+  document.getElementById("queueSub").textContent = item.queueSub;
+  document.getElementById("queueBadge").textContent = item.badge;
+  document.getElementById("queue").innerHTML = item.queue.map((row, index) => {
+    const resolved = checkedRows.has(`${item.id}-${index}`);
+    return `<div class="queue-row" tabindex="0" role="button" data-row="${index}"><div><div class="queue-title">${row[0]}</div><div class="queue-meta">${row[1]}</div></div><span class="status ${resolved ? "resolved" : row[3]}">${resolved ? "Проверено" : row[2]}</span></div>`;
+  }).join("");
+  document.getElementById("decisionTitle").textContent = item.decision[0];
+  document.getElementById("decisionKicker").textContent = item.decision[1];
+  document.getElementById("decisionText").textContent = item.decision[2];
+  const departmentCanvas = document.getElementById("departmentCanvas");
+  departmentCanvas.innerHTML = renderDepartmentCanvas(item);
+  departmentCanvas.querySelectorAll("[data-detail]").forEach(button => {
+    if (acknowledgedActions.has(`${item.id}:${button.dataset.detail}`)) {
+      button.textContent = "Отмечено ✓";
+      button.disabled = true;
+    }
+  });
+  renderNav();
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("visible"), 2500);
+}
+function openDetail(key, titleOverride) {
+  const detail = details[key] || details.health;
+  activeDetail = key;
+  document.getElementById("modalTitle").textContent = titleOverride || detail[0];
+  document.getElementById("modalCopy").textContent = detail[1];
+  document.getElementById("modalRows").innerHTML = detail[2].map(row => `<div><span>${row[0]}</span><strong>${row[1]}</strong></div>`).join("");
+  modalLayer.classList.add("open");
+  document.getElementById("modalClose").focus();
+}
+function closeModal() {
+  modalLayer.classList.remove("open");
+}
+
+nav.addEventListener("click", event => {
+  const button = event.target.closest("[data-department]");
+  if (!button) return;
+  activeDepartment = departments.find(item => item.id === button.dataset.department);
+  renderDepartment();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.querySelector(".period-tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-range]");
+  if (!button) return;
+  rangeDays = button.dataset.range;
+  document.querySelectorAll(".period-tabs [data-range]").forEach(tab => {
+    tab.setAttribute("aria-pressed", String(tab === button));
+  });
+  renderChart(activeDepartment.chart);
+  showToast(`График обновлён: ${rangeDays === "all" ? "всё время" : `последние ${rangeDays} дней`} · демо-данные`);
+});
+document.querySelector(".chart-tabs").addEventListener("click", event => {
+  const button = event.target.closest("[data-series]");
+  if (!button) return;
+  activeChartSeries = button.dataset.series;
+  document.querySelectorAll(".chart-tabs [data-series]").forEach(tab => {
+    tab.setAttribute("aria-pressed", String(tab === button));
+  });
+  document.getElementById("chart").dataset.series = activeChartSeries;
+});
+document.querySelector(".mode-switch").addEventListener("click", event => {
+  const button = event.target.closest("[data-mode]");
+  if (!button) return;
+  document.querySelectorAll(".mode-switch [data-mode]").forEach(tab => {
+    tab.setAttribute("aria-pressed", String(tab === button));
+  });
+  showToast(button.dataset.mode === "auto" ? "Автоподготовка сигналов включена · демо-режим" : "Решения ожидают подтверждения · демо-режим");
+});
+document.getElementById("help").addEventListener("click", () => openDetail("health", "Как читать управленческую панель"));
+document.getElementById("settings").addEventListener("click", () => openDetail("health", "Настройки управленческой панели"));
+document.getElementById("plantSelect").addEventListener("click", () => showToast("Выбран контур: ЮКОН · головной завод"));
+document.getElementById("search").addEventListener("click", () => showToast("Поиск по заказам и клиентам · данные демонстрационные"));
+document.getElementById("railAction").addEventListener("click", () => openDetail("health", "Центр событий · 3 сигнала"));
+document.getElementById("notify").addEventListener("click", () => openDetail("health", "Центр событий · 3 сигнала"));
+document.getElementById("export").addEventListener("click", () => {
+  const rows = [["Показатель", "Значение", "Отдел"], ...activeDepartment.metrics.map(metric => [metric[0], metric[1], activeDepartment.label])];
+  const csv = "\uFEFF" + rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(";")).join("\r\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  link.download = `yukon-${activeDepartment.id}-demo.csv`;
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast("Демо-отчёт CSV выгружен");
+});
+document.getElementById("focusAction").addEventListener("click", () => openDetail(activeDepartment.decision[3]));
+document.getElementById("focusSnooze").addEventListener("click", event => {
+  monitoredSignals.add(activeDepartment.id);
+  event.currentTarget.textContent = "Под контролем ✓";
+  event.currentTarget.disabled = true;
+  showToast("Сигнал оставлен под контролем");
+});
+document.getElementById("decisionAction").addEventListener("click", () => openDetail(activeDepartment.decision[3], activeDepartment.decision[0]));
+document.getElementById("snooze").addEventListener("click", () => showToast("Напоминание отложено до следующей проверки"));
+document.querySelector(".signal-panel").addEventListener("click", event => {
+  const button = event.target.closest("[data-detail]");
+  if (button) openDetail(button.dataset.detail);
+});
+document.querySelector(".bottom-grid").addEventListener("click", event => {
+  const button = event.target.closest("[data-detail]");
+  if (button) openDetail(button.dataset.detail);
+  const row = event.target.closest("[data-row]");
+  if (row) openDetail(activeDepartment.decision[3], activeDepartment.queue[Number(row.dataset.row)][0]);
+});
+document.querySelector(".bottom-grid").addEventListener("keydown", event => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const row = event.target.closest("[data-row]");
+  if (!row) return;
+  event.preventDefault();
+  openDetail(activeDepartment.decision[3], activeDepartment.queue[Number(row.dataset.row)][0]);
+});
+document.getElementById("departmentCanvas").addEventListener("click", event => {
+  const button = event.target.closest("[data-detail]");
+  if (button) openDetail(button.dataset.detail);
+});
+document.getElementById("metrics").addEventListener("click", event => {
+  const metric = event.target.closest("[data-metric]");
+  if (!metric) return;
+  const entry = activeDepartment.metrics[Number(metric.dataset.metric)];
+  openDetail(activeDepartment.decision[3], entry[0]);
+});
+document.getElementById("metrics").addEventListener("keydown", event => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  const metric = event.target.closest("[data-metric]");
+  if (metric) { event.preventDefault(); metric.click(); }
+});
+document.getElementById("modalClose").addEventListener("click", closeModal);
+document.getElementById("modalCancel").addEventListener("click", closeModal);
+modalLayer.addEventListener("click", event => { if (event.target === modalLayer) closeModal(); });
+document.getElementById("modalConfirm").addEventListener("click", () => {
+  if (activeDetail === "supply" || activeDetail === "design" || activeDetail === "production" || activeDetail === "receivables" || activeDetail === "deal") {
+    const firstUnresolved = activeDepartment.queue.findIndex((_, index) => !checkedRows.has(`${activeDepartment.id}-${index}`));
+    if (firstUnresolved >= 0) checkedRows.add(`${activeDepartment.id}-${firstUnresolved}`);
+    if (activeDepartment.id !== "overview") acknowledgedActions.add(`${activeDepartment.id}:${activeDetail}`);
+    renderDepartment();
+    showToast("Решение отмечено для проверки · данные остаются локальными");
+  } else {
+    showToast("Показатель отмечен как проверенный");
+  }
+  closeModal();
+});
+document.getElementById("chart").addEventListener("pointerover", event => {
+  const point = event.target.closest("[data-tip]");
+  if (!point) return;
+  const tip = document.getElementById("chartTip");
+  tip.textContent = point.dataset.tip;
+  tip.style.display = "block";
+});
+document.querySelector(".chart-area").addEventListener("pointerleave", () => {
+  document.getElementById("chartTip").style.display = "none";
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeModal();
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    showToast("Поиск по заказам и клиентам · данные демонстрационные");
+  }
+});
+
+renderNav();
+renderDepartment();
+</script>
+</body>
+</html>
